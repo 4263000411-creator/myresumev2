@@ -1,141 +1,452 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>My Campus Life at UNISEL</title>
-  <link rel="stylesheet" href="css/style.css">
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-alt: #eef2f7;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --highlight: rgba(234, 179, 8, 0.25);
+      --border: #e2e8f0;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.16);
+      --highlight: rgba(250, 204, 21, 0.24);
+      --border: #1f2937;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container { width: min(1140px, 92%); margin: 0 auto; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.9rem 0;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 { margin: 0; font-size: 1.25rem; letter-spacing: -0.02em; }
+    .brand p { margin: 0; font-size: 0.85rem; color: var(--muted); }
+
+    .controls { display: flex; gap: 0.5rem; align-items: center; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .menu-toggle { display: none; }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 0.35rem;
+      margin: 0;
+      padding: 0;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      display: inline-block;
+      padding: 0.42rem 0.78rem;
+      border-radius: 8px;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.92rem;
+    }
+
+    nav a[aria-current="page"], nav a:hover {
+      background: var(--accent-soft);
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    main { padding: 2rem 0 3rem; }
+
+    .page-hero, .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .page-hero h2 { margin: 0 0 0.35rem; font-size: clamp(1.5rem, 3vw, 2.1rem); }
+    .page-hero p { margin: 0; color: var(--muted); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .day-filters { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+
+    .search-input {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 0.48rem 0.8rem;
+      border-radius: 10px;
+      min-width: 230px;
+      font-size: 0.9rem;
+    }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+
+    .campus-table { width: 100%; border-collapse: collapse; min-width: 780px; font-size: 0.9rem; }
+    .campus-table caption {
+      text-align: left;
+      font-weight: 600;
+      padding: 0.75rem 1rem;
+      color: var(--muted);
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+    .campus-table th, .campus-table td { border: 1px solid var(--border); padding: 0.65rem 0.75rem; vertical-align: top; }
+    .campus-table thead th { background: var(--surface-alt); text-align: left; font-weight: 700; }
+    .campus-table tbody th { background: color-mix(in srgb, var(--surface-alt) 65%, transparent); white-space: nowrap; }
+
+    .col-hidden { display: none; }
+    .match-cell { background: var(--highlight); outline: 2px solid var(--accent); outline-offset: -2px; }
+
+    figure { margin: 1.25rem 0 0; text-align: center; }
+    figure img {
+      width: 100%;
+      max-width: 720px;
+      height: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: block;
+      margin: 0 auto 0.6rem;
+    }
+    .campus-fallback {
+      padding: 2rem;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      background: var(--surface-alt);
+      color: var(--muted);
+    }
+    figcaption { color: var(--muted); font-size: 0.9rem; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.4rem 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    @media (max-width: 820px) {
+      .menu-toggle { display: inline-block; }
+      nav { display: none; width: 100%; }
+      nav.open { display: block; }
+      nav ul { flex-direction: column; padding-top: 0.5rem; }
+    }
+  </style>
 </head>
 <body>
-  <nav>
-    <a href="index.html">Home</a> |
-    <a href="education.html">Education</a> |
-    <a href="skills.html">Skills</a> |
-    <a href="projects.html">Projects</a> |
-    <a href="contact.html">Contact</a> |
-    <a href="campus.html">CAMPUS</a>
-  </nav>
+  <header>
+    <div class="container nav-wrap">
+      <div class="brand">
+        <h1>My Campus Life</h1>
+        <p>Universiti Selangor (UNISEL)</p>
+      </div>
 
-  <h1>My Campus Life</h1>
-  <p>Universiti Selangor (UNISEL)</p>
+      <div class="controls">
+        <button class="btn" id="themeToggle" type="button">Dark Mode</button>
+        <button class="btn menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="primaryNav">Menu</button>
+      </div>
 
-  <section>
-    <h2>Weekly Lecture/Lab Timetable</h2>
-        <div class="table-wrap">
-      <table class="campus-table">
-        <caption>Weekly Timetable</caption>
-        <thead>
-          <tr>
-            <th scope="col">Time</th>
-            <th scope="col">Monday</th>
-            <th scope="col">Tuesday</th>
-            <th scope="col">Wednesday</th>
-            <th scope="col">Thursday</th>
-            <th scope="col">Friday</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">8–9 am</th>
-            <td colspan="3">Free period</td>
-            <td rowspan="2">KIAR</td>
-            <td>Free period</td>
-          </tr>
-          <tr>
-            <th scope="row">9–10 am</th>
-            <td>Revision</td>
-            <td>Independent study</td>
-            <td>Revision</td>
-            <td>Revision</td>
-          </tr>
-          <tr>
-            <th scope="row">10–11 am</th>
-            <td>Study circle</td>
-            <td rowspan="2">Mathematics</td>
-            <td>Break</td>
-            <td>Break</td>
-            <td rowspan="2">Assignment discussion</td>
-          </tr>
-          <tr>
-            <th scope="row">11 am–12 pm</th>
-            <td>Lunch break</td>
-            <td rowspan="2">Mathematics</td>
-            <td rowspan="3">English for Modern Workplace</td>
-          </tr>
-          <tr>
-            <th scope="row">12–1 pm</th>
-            <td rowspan="2">Programming Methodology</td>
-            <td>Lunch break</td>
-            <td>Lunch break</td>
-          </tr>
-          <tr>
-            <th scope="row">1–2 pm</th>
-            <td rowspan="2">Independent study</td>
-            <td rowspan="2">Programming Methodology</td>
-            <td>Independent study</td>
-          </tr>
-          <tr>
-            <th scope="row">2–3 pm</th>
-            <td rowspan="2">Human Personality &amp; Team Building</td>
-            <td rowspan="2">Intro to Computer Science</td>
-            <td>Study circle</td>
-          </tr>
-          <tr>
-            <th scope="row">3–4 pm</th>
-            <td>Revision</td>
-            <td rowspan="2">Intro to Web Design (Lab)</td>
-            <td>Online Class</td>
-          </tr>
-          <tr>
-            <th scope="row">4–5 pm</th>
-            <td>Assignment discussion</td>
-            <td rowspan="2">English for Modern Workplace</td>
-            <td>Study circle</td>
-            <td>Revision</td>
-          </tr>
-          <tr>
-            <th scope="row">5–6 pm</th>
-            <td>Independent study</td>
-            <td rowspan="2">Intro to Web Design (Lecture)</td>
-            <td>Revision</td>
-            <td>Free period</td>
-          </tr>
-          <tr>
-            <th scope="row">6–7 pm</th>
-            <td colspan="2">Free period</td>
-            <td colspan="2">Free period</td>
-          </tr>
-        </tbody>
-      </table>
+      <nav id="primaryNav" aria-label="Primary navigation">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="education.html">Education</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a href="projects.html">Projects</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="campus.html" aria-current="page">CAMPUS</a></li>
+        </ul>
+      </nav>
     </div>
-  </section>
+  </header>
 
-  <section>
-    <h2>Campus Activities</h2>
-    <p>I have not joined these yet. They are activities I plan to try.</p>
-    <div class="table-wrap">
-      <table class="campus-table">
-        <caption>Planned Campus Activities</caption>
-        <thead>
-          <tr>
-            <th scope="col">When</th>
-            <th scope="col">Activity</th>
-            <th scope="col">Category</th>
-            <th scope="col">Planned role / learning goal</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td>Not yet joined</td><td>Campus clean-up</td><td>Outdoor / volunteer</td><td>Volunteer; learn to care for shared spaces.</td></tr>
-          <tr><td>Not yet joined</td><td>Study circle</td><td>Extracurricular</td><td>Member; improve teamwork.</td></tr>
-          <tr><td>Not yet joined</td><td>Futsal or jogging</td><td>Outdoor sports</td><td>Participant; build fitness.</td></tr>
-        </tbody>
-      </table>
+  <main class="container">
+    <section class="page-hero">
+      <h2>My Campus Life</h2>
+      <p>Universiti Selangor (UNISEL)</p>
+    </section>
+
+    <section class="section-card">
+      <h2>Weekly Lecture/Lab Timetable</h2>
+      <div class="toolbar">
+        <div class="day-filters" role="group" aria-label="Filter timetable by day">
+          <button class="btn active" type="button" data-day="all">All Days</button>
+          <button class="btn" type="button" data-day="1">Mon</button>
+          <button class="btn" type="button" data-day="2">Tue</button>
+          <button class="btn" type="button" data-day="3">Wed</button>
+          <button class="btn" type="button" data-day="4">Thu</button>
+          <button class="btn" type="button" data-day="5">Fri</button>
+        </div>
+        <input class="search-input" id="subjectSearch" type="search" placeholder="Highlight subject (e.g. Web Design)">
+      </div>
+
+      <div class="table-wrap">
+        <table class="campus-table" id="timetable">
+          <caption>Weekly Timetable</caption>
+          <thead>
+            <tr>
+              <th scope="col">Time</th>
+              <th scope="col">Monday</th>
+              <th scope="col">Tuesday</th>
+              <th scope="col">Wednesday</th>
+              <th scope="col">Thursday</th>
+              <th scope="col">Friday</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">8–9 am</th>
+              <td colspan="3">Free period</td>
+              <td rowspan="2">KIAR</td>
+              <td>Free period</td>
+            </tr>
+            <tr>
+              <th scope="row">9–10 am</th>
+              <td>Revision</td>
+              <td>Independent study</td>
+              <td>Revision</td>
+              <td>Revision</td>
+            </tr>
+            <tr>
+              <th scope="row">10–11 am</th>
+              <td>Study circle</td>
+              <td rowspan="2">Mathematics</td>
+              <td>Break</td>
+              <td>Break</td>
+              <td rowspan="2">Assignment discussion</td>
+            </tr>
+            <tr>
+              <th scope="row">11 am–12 pm</th>
+              <td>Lunch break</td>
+              <td rowspan="2">Mathematics</td>
+              <td rowspan="3">English for Modern Workplace</td>
+            </tr>
+            <tr>
+              <th scope="row">12–1 pm</th>
+              <td rowspan="2">Programming Methodology</td>
+              <td>Lunch break</td>
+              <td>Lunch break</td>
+            </tr>
+            <tr>
+              <th scope="row">1–2 pm</th>
+              <td rowspan="2">Independent study</td>
+              <td rowspan="2">Programming Methodology</td>
+              <td>Independent study</td>
+            </tr>
+            <tr>
+              <th scope="row">2–3 pm</th>
+              <td rowspan="2">Human Personality & Team Building</td>
+              <td rowspan="2">Intro to Computer Science</td>
+              <td>Study circle</td>
+            </tr>
+            <tr>
+              <th scope="row">3–4 pm</th>
+              <td>Revision</td>
+              <td rowspan="2">Intro to Web Design (Lab)</td>
+              <td>Online Class</td>
+            </tr>
+            <tr>
+              <th scope="row">4–5 pm</th>
+              <td>Assignment discussion</td>
+              <td rowspan="2">English for Modern Workplace</td>
+              <td>Study circle</td>
+              <td>Revision</td>
+            </tr>
+            <tr>
+              <th scope="row">5–6 pm</th>
+              <td>Independent study</td>
+              <td rowspan="2">Intro to Web Design (Lecture)</td>
+              <td>Revision</td>
+              <td>Free period</td>
+            </tr>
+            <tr>
+              <th scope="row">6–7 pm</th>
+              <td colspan="2">Free period</td>
+              <td colspan="2">Free period</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h2>Campus Activities</h2>
+      <p>I have not joined these yet. They are activities I plan to try.</p>
+      <div class="table-wrap">
+        <table class="campus-table">
+          <caption>Planned Campus Activities</caption>
+          <thead>
+            <tr>
+              <th scope="col">When</th>
+              <th scope="col">Activity</th>
+              <th scope="col">Category</th>
+              <th scope="col">Planned role / learning goal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Not yet joined</td><td>Campus clean-up</td><td>Outdoor / volunteer</td><td>Volunteer; learn to care for shared spaces.</td></tr>
+            <tr><td>Not yet joined</td><td>Study circle</td><td>Extracurricular</td><td>Member; improve teamwork.</td></tr>
+            <tr><td>Not yet joined</td><td>Futsal or jogging</td><td>Outdoor sports</td><td>Participant; build fitness.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure>
+        <img id="campusImg" src="images/campus.jpg" alt="Main entrance gate of Universiti Selangor with white pillars, gold domes and a red flower bed">
+        <figcaption>Main entrance of Universiti Selangor (UNISEL).</figcaption>
+      </figure>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>Prabhu Jaisukh — IAS1113 Introduction to Web Design</p>
     </div>
+  </footer>
 
-    <figure>
-      <img src="images/campus.jpg" alt="Main entrance gate of Universiti Selangor with white pillars, gold domes and a red flower bed" width="600">
-      <figcaption>Main entrance of Universiti Selangor (UNISEL).</figcaption>
-    </figure>
-  </section>
+  <script>
+    const root = document.documentElement;
+    const themeToggle = document.getElementById("themeToggle");
+    const menuToggle = document.getElementById("menuToggle");
+    const primaryNav = document.getElementById("primaryNav");
+
+    const savedTheme = localStorage.getItem("resume-theme");
+    if (savedTheme === "dark") {
+      root.setAttribute("data-theme", "dark");
+      themeToggle.textContent = "Light Mode";
+    }
+
+    themeToggle.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      localStorage.setItem("resume-theme", next);
+      themeToggle.textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+    });
+
+    menuToggle.addEventListener("click", () => {
+      const open = primaryNav.classList.toggle("open");
+      menuToggle.setAttribute("aria-expanded", String(open));
+    });
+
+    const campusImg = document.getElementById("campusImg");
+    if (campusImg) {
+      campusImg.addEventListener("error", () => {
+        const fallback = document.createElement("div");
+        fallback.className = "campus-fallback";
+        fallback.textContent = "images/campus.jpg \u2014 Main entrance of Universiti Selangor (UNISEL)";
+        campusImg.replaceWith(fallback);
+      }, { once: true });
+    }
+
+    const table = document.getElementById("timetable");
+    const dayButtons = document.querySelectorAll("[data-day]");
+    const searchInput = document.getElementById("subjectSearch");
+
+    function filterDay(dayIndex) {
+      table.querySelectorAll("tr").forEach(row => {
+        Array.from(row.children).forEach((cell, idx) => {
+          if (idx !== 0) cell.classList.remove("col-hidden");
+        });
+      });
+
+      if (dayIndex === "all") return;
+      const targetCol = Number(dayIndex);
+
+      table.querySelectorAll("thead th").forEach((th, idx) => {
+        if (idx !== 0 && idx !== targetCol) th.classList.add("col-hidden");
+      });
+
+      table.querySelectorAll("tbody tr").forEach(tr => {
+        Array.from(tr.querySelectorAll("td")).forEach(td => {
+          const hasSpan = td.hasAttribute("colspan") || td.hasAttribute("rowspan");
+          if (!hasSpan && td.cellIndex !== targetCol) td.classList.add("col-hidden");
+        });
+      });
+    }
+
+    dayButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        dayButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        filterDay(btn.dataset.day);
+      });
+    });
+
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value.trim().toLowerCase();
+      table.querySelectorAll("tbody td").forEach(td => {
+        const match = q.length > 0 && td.textContent.toLowerCase().includes(q);
+        td.classList.toggle("match-cell", match);
+      });
+    });
+  </script>
 </body>
 </html>
