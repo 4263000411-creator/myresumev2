@@ -1,7 +1,20 @@
-PRABHU JAISUKH - DIGITAL PORTFOLIO
+PRABHU JAISUKH - DIGITAL PORTFOLIO (IAS1113)
 
-Upload all the HTML files into the root of your GitHub repository. Keep your existing profile.jpg in the same folder.
+Upload all project files into the root of your GitHub repository (myresumev2).
+Keep image assets in their matching relative paths:
+- profile.jpg (root)
+- images/campus.jpg (images folder)
 
-Files: index.html, education.html, skills.html, projects.html, contact.html, home_page_screenshot.png, README.txt
+Current files:
+- index.html
+- education.html
+- skills.html
+- projects.html
+- contact.html
+- campus.html
+- home_page_screenshot.png
+- README.md
+- README.txt
 
-After committing, enable GitHub Pages from Settings > Pages if it is not already enabled. Open your GitHub Pages website URL to view the portfolio.
+After committing, verify GitHub Pages in Settings > Pages and check the Actions tab
+until the deployment finishes, then open your live GitHub Pages URL.
